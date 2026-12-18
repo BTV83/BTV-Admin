@@ -133,3 +133,103 @@ export async function unhideContent(
   revalidateAll();
   return { ok: "Contenu restauré." };
 }
+
+/**
+ * Suppression définitive (Katy, 18/12/2026) : pour le contenu illicite
+ * qui ne doit pas seulement être masqué. Motif requis, journalisé,
+ * signalements en attente clos par la même décision.
+ */
+export async function deleteContent(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { admin } = await requireAdmin("moderate");
+  const parsed = parseTarget(formData);
+  if (!parsed.success) return { error: "Requête invalide." };
+  const { targetType, targetId, reason } = parsed.data;
+  if (!reason) return { error: "Un motif est requis pour supprimer définitivement." };
+
+  const table = tableFor(targetType);
+  const { data: before } = await db
+    .from(table)
+    .select("id, author_id, text, hidden_at")
+    .eq("id", targetId)
+    .maybeSingle();
+  if (!before) return { error: "Contenu introuvable (déjà supprimé ?)." };
+
+  const { data: deleted, error } = await db
+    .from(table)
+    .delete()
+    .eq("id", targetId)
+    .select("id");
+  if (error) return { error: error.message };
+  if (!deleted || deleted.length === 0) return { error: "Suppression refusée." };
+
+  await db
+    .from("reports")
+    .update({
+      status: "actioned",
+      reviewed_by: admin.id,
+      reviewed_at: new Date().toISOString(),
+      resolution_notes: reason,
+    })
+    .eq("target_type", targetType)
+    .eq("target_id", targetId)
+    .eq("status", "pending");
+
+  await writeAudit({
+    adminId: admin.id,
+    action: `${targetType}.delete`,
+    targetType,
+    targetId,
+    before,
+    after: null,
+    reason,
+  });
+
+  revalidateAll();
+  return { ok: "Contenu supprimé définitivement." };
+}
+
+/** Supprimer une story illicite (les stories n'ont pas de masquage). */
+export async function deleteStory(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { admin } = await requireAdmin("moderate");
+  const parsed = z
+    .object({ storyId: z.string().uuid(), reason: z.string().trim().max(500).optional() })
+    .safeParse({ storyId: formData.get("storyId"), reason: formData.get("reason") || undefined });
+  if (!parsed.success) return { error: "Requête invalide." };
+  const { storyId, reason } = parsed.data;
+  if (!reason) return { error: "Un motif est requis pour supprimer une story." };
+
+  const { data: before } = await db
+    .from("stories")
+    .select("id, user_id, caption, media_type, created_at, expires_at")
+    .eq("id", storyId)
+    .maybeSingle();
+  if (!before) return { error: "Story introuvable (déjà supprimée ou expirée ?)." };
+
+  const { data: deleted, error } = await db
+    .from("stories")
+    .delete()
+    .eq("id", storyId)
+    .select("id");
+  if (error) return { error: error.message };
+  if (!deleted || deleted.length === 0) return { error: "Suppression refusée." };
+
+  await writeAudit({
+    adminId: admin.id,
+    action: "story.delete",
+    targetType: "story",
+    targetId: storyId,
+    before,
+    after: null,
+    reason,
+  });
+
+  revalidatePath("/stories");
+  revalidatePath("/");
+  return { ok: "Story supprimée." };
+}

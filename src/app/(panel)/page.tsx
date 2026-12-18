@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { can } from "@/lib/types";
+import { sevenDaysAgoIso } from "@/lib/recent";
 
 export const metadata = { title: "Tableau de bord — BTV Admin" };
 
@@ -9,11 +10,15 @@ export default async function DashboardPage() {
   const { admin } = await requireAdmin();
 
   // head + exact count returns only the number, never the rows.
-  const [pending, users, publications, hidden] = await Promise.all([
+  const sevenDaysAgo = sevenDaysAgoIso();
+  const [pending, users, publications, hidden, proPages, newProPages] = await Promise.all([
     db.from("reports").select("*", { count: "exact", head: true }).eq("status", "pending"),
     db.from("profiles").select("*", { count: "exact", head: true }),
     db.from("publications").select("*", { count: "exact", head: true }).is("hidden_at", null),
     db.from("publications").select("*", { count: "exact", head: true }).not("hidden_at", "is", null),
+    db.from("pro_pages").select("*", { count: "exact", head: true }),
+    // Nouvelles pages pro à contrôler (Katy, 18/12/2026).
+    db.from("pro_pages").select("*", { count: "exact", head: true }).gte("created_at", sevenDaysAgo),
   ]);
 
   return (
@@ -29,6 +34,16 @@ export default async function DashboardPage() {
         <Stat label="Utilisateurs" value={users.count} />
         <Stat label="Publications visibles" value={publications.count} />
         <Stat label="Contenus masqués" value={hidden.count} />
+        <Stat
+          label="Pages pro"
+          value={proPages.count}
+          href={can(admin.role, "moderate") ? "/pro-pages" : undefined}
+        />
+        <Stat
+          label="🆕 Nouvelles pages pro (7 jours) à contrôler"
+          value={newProPages.count}
+          href={can(admin.role, "moderate") ? "/pro-pages?filter=new" : undefined}
+        />
       </div>
 
       {!can(admin.role, "moderate") && (

@@ -8,7 +8,7 @@ import { PUBLICATION_TYPE } from "@/lib/labels";
 import { SearchBar } from "@/components/SearchBar";
 import { Tabs } from "@/components/Tabs";
 import { ActionForm } from "@/components/ActionForm";
-import { hideContent, unhideContent } from "@/actions/content";
+import { deleteContent, hideContent, unhideContent } from "@/actions/content";
 
 export const metadata = { title: "Contenus — BTV Admin" };
 
@@ -148,6 +148,7 @@ export default async function ContentPage({
                 <p className="mb-3 text-xs text-neutral-500">Motif : {row.hidden_reason}</p>
               )}
 
+              <div className="flex flex-wrap gap-2">
               {row.hidden_at ? (
                 <ActionForm
                   action={unhideContent}
@@ -169,6 +170,17 @@ export default async function ContentPage({
                   danger
                 />
               )}
+              <ActionForm
+                action={deleteContent}
+                label="Supprimer définitivement"
+                fields={{
+                  targetType: kind === "publications" ? "publication" : "comment",
+                  targetId: row.id,
+                }}
+                requiresReason
+                danger
+              />
+              </div>
             </article>
           ))}
         </div>

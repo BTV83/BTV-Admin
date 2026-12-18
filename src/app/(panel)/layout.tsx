@@ -8,6 +8,8 @@ const NAV: { href: string; label: string; permission?: Permission }[] = [
   { href: "/moderation", label: "Modération", permission: "moderate" },
   { href: "/users", label: "Utilisateurs", permission: "manage_users" },
   { href: "/content", label: "Contenus", permission: "moderate" },
+  { href: "/pro-pages", label: "Pages pro", permission: "moderate" },
+  { href: "/stories", label: "Stories", permission: "moderate" },
   { href: "/cities", label: "Communes", permission: "manage_cities" },
   { href: "/meteo", label: "Météo" },
   { href: "/audit", label: "Journal", permission: "view_audit" },
