@@ -5,7 +5,7 @@ import { requestMeta } from "./session";
 type AuditEntry = {
   adminId: string;
   action: string; // 'publication.hide', 'profile.ban', …
-  targetType?: "publication" | "comment" | "profile" | "city" | "report" | "admin_user";
+  targetType?: "publication" | "comment" | "profile" | "city" | "report" | "admin_user" | "pro_page" | "story";
   targetId?: string;
   before?: unknown;
   after?: unknown;
