@@ -34,7 +34,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                className="rounded-lg border-2 border-yellow-400 bg-neutral-900 px-3 py-2 text-base font-extrabold text-yellow-300 hover:bg-yellow-400 hover:text-black"
               >
                 {link.label}
               </Link>
@@ -42,7 +42,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </nav>
 
           <div className="flex shrink-0 items-center gap-3">
-            <span className="hidden text-xs text-neutral-500 sm:inline">
+            <span className="hidden text-sm font-bold text-neutral-100 sm:inline">
               {admin.email} · {admin.role}
             </span>
             <LogoutButton />

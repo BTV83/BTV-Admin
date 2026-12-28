@@ -37,7 +37,7 @@ export default async function ProPagesPage({
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-10">
       <h1 className="mb-2 text-2xl font-semibold">Pages pro</h1>
-      <p className="mb-6 text-sm text-neutral-500">
+      <p className="mb-6 text-base font-medium text-neutral-200">
         Publication directe dans l’application, contrôle complet ici : dépublier
         ou supprimer une page qui ne respecte pas la charte.
       </p>
@@ -50,9 +50,9 @@ export default async function ProPagesPage({
       ) : (
         <div className="flex flex-col gap-3">
           {data?.map((p) => (
-            <article key={p.id} className="rounded-xl border border-neutral-200 p-4">
-              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
-                <span className="text-sm font-semibold text-neutral-900">{p.name}</span>
+            <article key={p.id} className="rounded-xl border-2 border-neutral-400 bg-neutral-900 p-4">
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-sm font-medium text-neutral-200">
+                <span className="text-lg font-extrabold text-yellow-300">{p.name}</span>
                 {p.trade && <span>· {p.trade}</span>}
                 {p.city && <span>· {p.city.name}</span>}
                 <span>· {when(p.created_at)}</span>
@@ -63,7 +63,7 @@ export default async function ProPagesPage({
                   <span className="rounded bg-amber-500 px-1.5 py-0.5 font-bold text-white">🆕 Nouvelle à contrôler</span>
                 )}
                 {owners[p.owner_id] && (
-                  <Link href={`/users/${p.owner_id}`} className="font-medium hover:underline">
+                  <Link href={`/users/${p.owner_id}`} className="font-bold text-yellow-200 hover:underline">
                     @{owners[p.owner_id]!.username}
                   </Link>
                 )}
