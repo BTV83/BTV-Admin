@@ -26,23 +26,23 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const links = NAV.filter((l) => !l.permission || can(admin.role, l.permission));
 
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-neutral-200">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3">
-          <nav className="flex flex-wrap items-center gap-1">
+    <div className="flex min-h-screen">
+      <header className="w-64 shrink-0 border-r-2 border-yellow-400 bg-neutral-950">
+        <div className="sticky top-0 flex flex-col gap-4 px-4 py-4">
+          <nav className="flex flex-col gap-2">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-lg border-2 border-yellow-400 bg-neutral-900 px-3 py-2 text-base font-extrabold text-yellow-300 hover:bg-yellow-400 hover:text-black"
+                className="block w-full rounded-lg border-2 border-yellow-400 bg-neutral-900 px-4 py-3 text-lg font-extrabold text-yellow-300 hover:bg-yellow-400 hover:text-black"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-3">
-            <span className="hidden text-sm font-bold text-neutral-100 sm:inline">
+          <div className="flex flex-col items-start gap-3">
+            <span className="text-sm font-bold break-all text-neutral-100">
               {admin.email} · {admin.role}
             </span>
             <LogoutButton />
@@ -50,7 +50,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         </div>
       </header>
 
-      {children}
+      <main className="min-w-0 flex-1">{children}</main>
     </div>
   );
 }
