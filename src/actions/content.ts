@@ -143,11 +143,16 @@ export async function deleteContent(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { admin } = await requireAdmin("moderate");
+  const { admin } = await requireAdmin("delete_content");
   const parsed = parseTarget(formData);
   if (!parsed.success) return { error: "Requête invalide." };
-  const { targetType, targetId, reason } = parsed.data;
-  if (!reason) return { error: "Un motif est requis pour supprimer définitivement." };
+  const { targetType, targetId } = parsed.data;
+  // Confirmation claire plutôt qu'un motif bloquant : Katy tape SUPPRIMER,
+  // le motif reste facultatif et un motif par défaut est journalisé.
+  if (String(formData.get("confirmation") ?? "").trim().toUpperCase() !== "SUPPRIMER") {
+    return { error: "Pour confirmer, tape SUPPRIMER dans la case de confirmation." };
+  }
+  const reason = parsed.data.reason || "Suppression définitive par la superadmin";
 
   const table = tableFor(targetType);
   const { data: before } = await db
@@ -196,13 +201,16 @@ export async function deleteStory(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { admin } = await requireAdmin("moderate");
+  const { admin } = await requireAdmin("delete_content");
   const parsed = z
     .object({ storyId: z.string().uuid(), reason: z.string().trim().max(500).optional() })
     .safeParse({ storyId: formData.get("storyId"), reason: formData.get("reason") || undefined });
   if (!parsed.success) return { error: "Requête invalide." };
-  const { storyId, reason } = parsed.data;
-  if (!reason) return { error: "Un motif est requis pour supprimer une story." };
+  const { storyId } = parsed.data;
+  if (String(formData.get("confirmation") ?? "").trim().toUpperCase() !== "SUPPRIMER") {
+    return { error: "Pour confirmer, tape SUPPRIMER dans la case de confirmation." };
+  }
+  const reason = parsed.data.reason || "Suppression définitive par la superadmin";
 
   const { data: before } = await db
     .from("stories")

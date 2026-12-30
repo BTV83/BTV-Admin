@@ -18,6 +18,7 @@ export const PERMISSIONS = {
     "moderate",
     "manage_users",
     "delete_users",
+    "delete_content",
     "manage_cities",
     "view_audit",
     "manage_team",

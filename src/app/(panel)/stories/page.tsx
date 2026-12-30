@@ -63,7 +63,7 @@ export default async function StoriesPage({
                 <img src={s.media_url} alt="" className="mb-3 max-h-64 rounded-lg object-cover" />
               )}
               <ActionForm action={deleteStory} label="Supprimer la story"
-                fields={{ storyId: s.id }} requiresReason danger />
+                fields={{ storyId: s.id }} optionalReason confirmField={{ name: "confirmation", placeholder: "Tape SUPPRIMER pour confirmer" }} danger />
             </article>
           ))}
         </div>

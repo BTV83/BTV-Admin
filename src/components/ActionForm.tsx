@@ -9,6 +9,8 @@ type Props = {
   fields: Record<string, string>;
   /** Reveals a required motive box before the action can be submitted. */
   requiresReason?: boolean;
+  /** Motif facultatif : la case s'affiche sans bloquer l'envoi. */
+  optionalReason?: boolean;
   /** Extra free-text input, e.g. retyping a username to confirm a deletion. */
   confirmField?: { name: string; placeholder: string };
   danger?: boolean;
@@ -21,12 +23,13 @@ export function ActionForm({
   label,
   fields,
   requiresReason,
+  optionalReason,
   confirmField,
   danger,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, initial);
   const [open, setOpen] = useState(false);
-  const expandable = requiresReason || !!confirmField;
+  const expandable = requiresReason || optionalReason || !!confirmField;
 
   const button = `rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${
     danger
@@ -54,13 +57,13 @@ export function ActionForm({
         <input key={name} type="hidden" name={name} value={value} />
       ))}
 
-      {requiresReason && (
+      {(requiresReason || optionalReason) && (
         <textarea
           name="reason"
-          required
+          required={requiresReason}
           rows={2}
           autoFocus
-          placeholder="Motif (conservé dans le journal d’audit)"
+          placeholder={optionalReason ? "Motif (facultatif, conservé dans le journal)" : "Motif (conservé dans le journal d’audit)"}
           className="w-full rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-900"
         />
       )}

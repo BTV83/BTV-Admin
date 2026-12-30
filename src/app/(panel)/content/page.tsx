@@ -9,6 +9,7 @@ import { SearchBar } from "@/components/SearchBar";
 import { Tabs } from "@/components/Tabs";
 import { ActionForm } from "@/components/ActionForm";
 import { deleteContent, hideContent, unhideContent } from "@/actions/content";
+import { can } from "@/lib/types";
 
 export const metadata = { title: "Contenus — BTV Admin" };
 
@@ -21,6 +22,7 @@ type Row = {
   created_at: string;
   hidden_at: string | null;
   hidden_reason: string | null;
+  hidden_by: string | null;
   type?: string;
   like_count?: number;
   comment_count?: number;
@@ -32,7 +34,7 @@ export default async function ContentPage({
 }: {
   searchParams: Promise<{ q?: string; kind?: string; hidden?: string; type?: string }>;
 }) {
-  await requireAdmin("moderate");
+  const { admin } = await requireAdmin("moderate");
 
   const sp = await searchParams;
   const q = sanitizeSearch(sp.q);
@@ -43,8 +45,8 @@ export default async function ContentPage({
   // no relationship for PostgREST to follow. Authors are resolved below.
   const select =
     kind === "publications"
-      ? "id, text, author_id, created_at, hidden_at, hidden_reason, type, like_count, comment_count, city:cities!city_id(name)"
-      : "id, text, author_id, created_at, hidden_at, hidden_reason";
+      ? "id, text, author_id, created_at, hidden_at, hidden_reason, hidden_by, type, like_count, comment_count, city:cities!city_id(name)"
+      : "id, text, author_id, created_at, hidden_at, hidden_reason, hidden_by";
 
   let query = db
     .from(kind)
@@ -58,6 +60,11 @@ export default async function ContentPage({
 
   const { data, error } = await query.returns<Row[]>();
   const authors = await fetchProfiles((data ?? []).map((row) => row.author_id));
+  const hiderIds = [...new Set((data ?? []).map((row) => row.hidden_by).filter(Boolean))] as string[];
+  const { data: hiders } = hiderIds.length
+    ? await db.from("admin_users").select("id, email").in("id", hiderIds)
+    : { data: [] as { id: string; email: string }[] };
+  const hiderEmail = Object.fromEntries((hiders ?? []).map((h) => [h.id, h.email]));
 
   const base = (params: Record<string, string | undefined>) => {
     const search = new URLSearchParams();
@@ -124,7 +131,8 @@ export default async function ContentPage({
               <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-neutral-300">
                 {authors[row.author_id] ? (
                   <Link href={`/users/${row.author_id}`} className="font-medium hover:underline">
-                    @{authors[row.author_id]!.username}
+                    Publié par @{authors[row.author_id]!.username}
+                    {authors[row.author_id]!.display_name ? ` (${authors[row.author_id]!.display_name})` : ""}
                   </Link>
                 ) : (
                   <span>auteur inconnu</span>
@@ -144,8 +152,13 @@ export default async function ContentPage({
 
               <p className="mb-3 whitespace-pre-wrap text-sm">{row.text}</p>
 
-              {row.hidden_reason && (
-                <p className="mb-3 text-xs text-neutral-300">Motif : {row.hidden_reason}</p>
+              {row.hidden_at && (
+                <p className="mb-3 text-xs text-neutral-300">
+                  Masqué le {when(row.hidden_at)}
+                  {" · par "}
+                  {row.hidden_by ? (hiderEmail[row.hidden_by] ?? "un admin") : "non enregistré (masquage antérieur au journal)"}
+                  {row.hidden_reason ? ` · Motif : ${row.hidden_reason}` : ""}
+                </p>
               )}
 
               <div className="flex flex-wrap gap-2">
@@ -170,16 +183,19 @@ export default async function ContentPage({
                   danger
                 />
               )}
-              <ActionForm
-                action={deleteContent}
-                label="Supprimer définitivement"
-                fields={{
-                  targetType: kind === "publications" ? "publication" : "comment",
-                  targetId: row.id,
-                }}
-                requiresReason
-                danger
-              />
+              {can(admin.role, "delete_content") && (
+                <ActionForm
+                  action={deleteContent}
+                  label="Supprimer définitivement"
+                  fields={{
+                    targetType: kind === "publications" ? "publication" : "comment",
+                    targetId: row.id,
+                  }}
+                  optionalReason
+                  confirmField={{ name: "confirmation", placeholder: "Tape SUPPRIMER pour confirmer" }}
+                  danger
+                />
+              )}
               </div>
             </article>
           ))}
