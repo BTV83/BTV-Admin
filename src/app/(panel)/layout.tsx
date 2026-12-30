@@ -12,6 +12,7 @@ const NAV: { href: string; label: string; permission?: Permission }[] = [
   { href: "/stories", label: "Stories", permission: "moderate" },
   { href: "/cities", label: "Communes", permission: "manage_cities" },
   { href: "/meteo", label: "Météo" },
+  { href: "/temperature", label: "🌡️ Température" },
   { href: "/audit", label: "Journal", permission: "view_audit" },
   { href: "/team", label: "Équipe", permission: "manage_team" },
 ];
