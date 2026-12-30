@@ -1,12 +1,11 @@
 @import "tailwindcss";
 
-/* Admin toujours en clair (Katy, 2026-12-30) : la bascule sombre
-   automatique mettait du texte quasi blanc sur des encadrés quasi
-   blancs (blanc sur blanc dans Modération). On force le clair. */
+/* Admin fond sombre + menu jaune validés par Katy (2026-12-30) :
+   on garde le sombre, on corrige seulement les textes invisibles. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  color-scheme: light;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -20,4 +19,30 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Champs toujours lisibles (Katy, photo Météo 2026-12-30) : sans couleur
+   propre, un select/input hérite du texte blanc des zones sombres et la
+   liste déroulante native blanche devient blanc sur blanc. On inverse :
+   fond blanc, texte noir, partout, y compris options et placeholder. */
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background-color: #ffffff !important;
+  color: #171717 !important;
+  color-scheme: light;
+}
+select option,
+select optgroup {
+  background-color: #ffffff;
+  color: #171717;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #525252;
+  opacity: 1;
+}
+input:-webkit-autofill {
+  -webkit-text-fill-color: #171717;
+  box-shadow: 0 0 0 1000px #ffffff inset;
 }

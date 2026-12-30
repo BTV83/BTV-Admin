@@ -21,7 +21,7 @@ export default async function MeteoPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Météo</h1>
       {error ? (
-        <p className="text-sm text-red-600">Impossible de charger les communes.</p>
+        <p className="text-sm text-red-300">Impossible de charger les communes.</p>
       ) : (
         <MeteoPicker cities={data ?? []} />
       )}

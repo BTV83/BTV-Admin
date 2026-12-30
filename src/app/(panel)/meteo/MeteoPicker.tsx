@@ -38,7 +38,7 @@ export function MeteoPicker({ cities }: { cities: MeteoCity[] }) {
   }
 
   if (cities.length === 0) {
-    return <p className="text-sm text-neutral-600">Aucune commune avec coordonnées.</p>;
+    return <p className="text-sm text-neutral-300">Aucune commune avec coordonnées.</p>;
   }
 
   return (
@@ -51,7 +51,7 @@ export function MeteoPicker({ cities }: { cities: MeteoCity[] }) {
           id="meteo-city"
           value={cityId}
           onChange={(e) => setCityId(e.target.value)}
-          className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm"
+          className="rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-1.5 text-sm"
         >
           {cities.map((c) => (
             <option key={c.id} value={c.id}>

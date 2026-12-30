@@ -71,16 +71,16 @@ export default async function UsersPage({
         }))}
       />
 
-      {error && <p className="text-sm text-red-600">{error.message}</p>}
+      {error && <p className="text-sm text-red-300">{error.message}</p>}
 
       {!error && (data?.length ?? 0) === 0 ? (
-        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500">
+        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-300">
           Aucun utilisateur.
         </p>
       ) : (
         <div className="overflow-hidden rounded-xl border border-neutral-200">
           <table className="w-full text-sm">
-            <thead className="bg-neutral-50 text-left text-xs text-neutral-500">
+            <thead className="bg-neutral-800 text-left text-xs text-neutral-200">
               <tr>
                 <th className="px-4 py-2 font-medium">Utilisateur</th>
                 <th className="px-4 py-2 font-medium">Commune</th>
@@ -92,20 +92,20 @@ export default async function UsersPage({
             </thead>
             <tbody>
               {data?.map((user) => (
-                <tr key={user.id} className="border-t border-neutral-100 hover:bg-neutral-50">
+                <tr key={user.id} className="border-t border-neutral-800 hover:bg-neutral-800">
                   <td className="px-4 py-2">
                     <Link href={`/users/${user.id}`} className="font-medium hover:underline">
                       @{user.username}
                     </Link>
                     {user.display_name && (
-                      <span className="text-neutral-500"> · {user.display_name}</span>
+                      <span className="text-neutral-300"> · {user.display_name}</span>
                     )}
                     {user.is_verified && <span title="Certifié"> ✓</span>}
                   </td>
-                  <td className="px-4 py-2 text-neutral-600">{user.city?.name ?? "—"}</td>
-                  <td className="px-4 py-2 text-neutral-600">{user.account_type}</td>
+                  <td className="px-4 py-2 text-neutral-300">{user.city?.name ?? "—"}</td>
+                  <td className="px-4 py-2 text-neutral-300">{user.account_type}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{user.follower_count}</td>
-                  <td className="px-4 py-2 text-neutral-600">{day(user.created_at)}</td>
+                  <td className="px-4 py-2 text-neutral-300">{day(user.created_at)}</td>
                   <td className="px-4 py-2">
                     <Status banned={user.banned_at} suspended={user.suspended_until} />
                   </td>
@@ -134,5 +134,5 @@ function Status({ banned, suspended }: { banned: string | null; suspended: strin
       </span>
     );
   }
-  return <span className="text-xs text-neutral-400">Actif</span>;
+  return <span className="text-xs font-medium text-neutral-300">Actif</span>;
 }

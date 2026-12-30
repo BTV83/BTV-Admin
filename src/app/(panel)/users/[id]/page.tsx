@@ -76,7 +76,7 @@ export default async function UserDetailPage({
 
   return (
     <main className="mx-auto w-full max-w-4xl px-6 py-10">
-      <Link href="/users" className="mb-4 inline-block text-sm text-neutral-500 hover:underline">
+      <Link href="/users" className="mb-4 inline-block text-sm text-neutral-300 hover:underline">
         ← Utilisateurs
       </Link>
 
@@ -85,7 +85,7 @@ export default async function UserDetailPage({
           @{profile.username}
           {profile.is_verified && <span title="Certifié"> ✓</span>}
         </h1>
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-neutral-300">
           {profile.display_name ?? "—"} · {profile.city?.name ?? "sans commune"} ·{" "}
           {profile.follower_count} abonnés · inscrit le {when(profile.created_at)}
         </p>
@@ -179,7 +179,7 @@ export default async function UserDetailPage({
           Publications ({publications?.length ?? 0})
         </h2>
         {(publications?.length ?? 0) === 0 ? (
-          <p className="text-sm text-neutral-500">Aucune publication.</p>
+          <p className="text-sm text-neutral-300">Aucune publication.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {publications?.map((publication) => (
@@ -187,7 +187,7 @@ export default async function UserDetailPage({
                 key={publication.id}
                 className="rounded-lg border border-neutral-200 p-3 text-sm"
               >
-                <div className="mb-1 flex items-center gap-2 text-xs text-neutral-500">
+                <div className="mb-1 flex items-center gap-2 text-xs text-neutral-300">
                   <span>{when(publication.created_at)}</span>
                   <span>· {publication.type}</span>
                   <span>· {publication.like_count} ❤ {publication.comment_count} 💬</span>
@@ -222,11 +222,11 @@ export default async function UserDetailPage({
           Signalements reçus ({reports?.length ?? 0})
         </h2>
         {(reports?.length ?? 0) === 0 ? (
-          <p className="text-sm text-neutral-500">Aucun signalement.</p>
+          <p className="text-sm text-neutral-300">Aucun signalement.</p>
         ) : (
           <ul className="flex flex-col gap-1 text-sm">
             {reports?.map((report) => (
-              <li key={report.id} className="text-neutral-600">
+              <li key={report.id} className="text-neutral-300">
                 {when(report.created_at)} · {REPORT_REASON[report.reason] ?? report.reason} ·{" "}
                 {REPORT_STATUS[report.status] ?? report.status}
               </li>

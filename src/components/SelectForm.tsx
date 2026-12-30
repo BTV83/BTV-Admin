@@ -24,13 +24,13 @@ export function SelectForm({ action, name, value, options, fields, label }: Prop
         <input key={key} type="hidden" name={key} value={val} />
       ))}
 
-      <label className="text-xs font-medium text-neutral-500">{label}</label>
+      <label className="text-xs font-medium text-neutral-300">{label}</label>
       <select
         name={name}
         defaultValue={value}
         disabled={pending}
         onChange={(event) => event.currentTarget.form?.requestSubmit()}
-        className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-neutral-900 disabled:opacity-50"
+        className="rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-1.5 text-sm outline-none focus:border-neutral-900 disabled:opacity-50"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -39,8 +39,8 @@ export function SelectForm({ action, name, value, options, fields, label }: Prop
         ))}
       </select>
 
-      {state.ok && <p className="text-xs text-green-700">{state.ok}</p>}
-      {state.error && <p className="text-xs text-red-600">{state.error}</p>}
+      {state.ok && <p className="text-xs text-green-300">{state.ok}</p>}
+      {state.error && <p className="text-xs text-red-300">{state.error}</p>}
     </form>
   );
 }

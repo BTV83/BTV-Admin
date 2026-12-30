@@ -20,7 +20,7 @@ export default async function EnrollPage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-6 py-12">
       <h1 className="mb-1 text-2xl font-semibold">Configurer la double authentification</h1>
-      <p className="mb-6 text-sm text-neutral-500">
+      <p className="mb-6 text-sm text-neutral-300">
         Scannez ce QR code avec Google Authenticator, 1Password ou équivalent, puis
         saisissez le code affiché pour confirmer.
       </p>
@@ -35,10 +35,10 @@ export default async function EnrollPage() {
       />
 
       <details className="mb-6">
-        <summary className="cursor-pointer text-sm text-neutral-500">
+        <summary className="cursor-pointer text-sm text-neutral-300">
           Impossible de scanner ?
         </summary>
-        <code className="mt-2 block break-all rounded-lg bg-neutral-100 p-3 text-xs">
+        <code className="mt-2 block break-all rounded-lg bg-neutral-100 p-3 text-xs text-neutral-900">
           {secret}
         </code>
       </details>

@@ -111,17 +111,17 @@ export default async function ContentPage({
           ))}
       </div>
 
-      {error && <p className="text-sm text-red-600">{error.message}</p>}
+      {error && <p className="text-sm text-red-300">{error.message}</p>}
 
       {!error && (data?.length ?? 0) === 0 ? (
-        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500">
+        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-300">
           Aucun contenu.
         </p>
       ) : (
         <div className="flex flex-col gap-3">
           {data?.map((row) => (
             <article key={row.id} className="rounded-xl border border-neutral-200 p-4">
-              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-neutral-300">
                 {authors[row.author_id] ? (
                   <Link href={`/users/${row.author_id}`} className="font-medium hover:underline">
                     @{authors[row.author_id]!.username}
@@ -145,7 +145,7 @@ export default async function ContentPage({
               <p className="mb-3 whitespace-pre-wrap text-sm">{row.text}</p>
 
               {row.hidden_reason && (
-                <p className="mb-3 text-xs text-neutral-500">Motif : {row.hidden_reason}</p>
+                <p className="mb-3 text-xs text-neutral-300">Motif : {row.hidden_reason}</p>
               )}
 
               <div className="flex flex-wrap gap-2">

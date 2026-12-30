@@ -41,15 +41,15 @@ export default async function AuditPage({
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-10">
       <h1 className="mb-1 text-2xl font-semibold">Journal d’audit</h1>
-      <p className="mb-6 text-sm text-neutral-500">
+      <p className="mb-6 text-sm text-neutral-300">
         Append-only : un trigger en base refuse toute modification ou suppression, y
         compris via la clé service_role utilisée par ce panneau.
       </p>
 
-      {error && <p className="text-sm text-red-600">{error.message}</p>}
+      {error && <p className="text-sm text-red-300">{error.message}</p>}
 
       {(data?.length ?? 0) === 0 && !error ? (
-        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500">
+        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-300">
           Aucune entrée pour l’instant.
         </p>
       ) : (
@@ -58,12 +58,12 @@ export default async function AuditPage({
             <details key={entry.id} className="rounded-xl border border-neutral-200 p-4">
               <summary className="cursor-pointer text-sm">
                 <span className="font-medium">{entry.action}</span>
-                <span className="text-neutral-500">
+                <span className="text-neutral-300">
                   {" "}
                   · {entry.admin?.email ?? "compte supprimé"} · {when(entry.created_at)}
                 </span>
                 {entry.reason && (
-                  <span className="text-neutral-600"> — « {entry.reason} »</span>
+                  <span className="text-neutral-300"> — « {entry.reason} »</span>
                 )}
               </summary>
 
@@ -74,14 +74,14 @@ export default async function AuditPage({
                 <Row label="IP">{entry.ip ?? "—"}</Row>
                 {entry.before != null && (
                   <Row label="Avant">
-                    <pre className="overflow-x-auto rounded bg-neutral-50 p-2">
+                    <pre className="overflow-x-auto rounded bg-neutral-50 p-2 text-neutral-900">
                       {JSON.stringify(entry.before, null, 2)}
                     </pre>
                   </Row>
                 )}
                 {entry.after != null && (
                   <Row label="Après">
-                    <pre className="overflow-x-auto rounded bg-neutral-50 p-2">
+                    <pre className="overflow-x-auto rounded bg-neutral-50 p-2 text-neutral-900">
                       {JSON.stringify(entry.after, null, 2)}
                     </pre>
                   </Row>
@@ -98,8 +98,8 @@ export default async function AuditPage({
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="font-medium text-neutral-500">{label}</dt>
-      <dd className="text-neutral-800">{children}</dd>
+      <dt className="font-medium text-neutral-300">{label}</dt>
+      <dd className="text-neutral-100">{children}</dd>
     </div>
   );
 }

@@ -29,9 +29,9 @@ export default async function ModerationPage({
 
   if (error) {
     return (
-      <main className="mx-auto w-full max-w-4xl bg-white px-6 py-10 text-neutral-900">
-        <h1 className="mb-4 text-2xl font-bold text-neutral-900">Modération</h1>
-        <p className="text-base font-semibold text-red-700">
+      <main className="mx-auto w-full max-w-4xl px-6 py-10 text-neutral-100">
+        <h1 className="mb-4 text-2xl font-bold text-neutral-100">Modération</h1>
+        <p className="text-base font-semibold text-red-300">
           Impossible de charger la file : {error.message}
         </p>
       </main>
@@ -42,9 +42,9 @@ export default async function ModerationPage({
   const profiles = await fetchProfiles(profileIds(groups));
 
   return (
-    <main className="mx-auto w-full max-w-4xl bg-white px-6 py-10 text-neutral-900">
-      <h1 className="mb-1 text-2xl font-bold text-neutral-900">Modération</h1>
-      <p className="mb-6 text-base font-medium text-neutral-800">
+    <main className="mx-auto w-full max-w-4xl px-6 py-10 text-neutral-100">
+      <h1 className="mb-1 text-2xl font-bold text-neutral-100">Modération</h1>
+      <p className="mb-6 text-base font-medium text-neutral-200">
         {groups.length} contenu(s) · {reports?.length ?? 0} signalement(s)
       </p>
 
@@ -65,7 +65,7 @@ export default async function ModerationPage({
       </nav>
 
       {groups.length === 0 ? (
-        <p className="rounded-xl border-2 border-dashed border-neutral-900 bg-white p-10 text-center text-base font-medium text-neutral-800">
+        <p className="rounded-xl border-2 border-dashed border-yellow-400 bg-neutral-900 p-10 text-center text-base font-medium text-neutral-100">
           Aucun signalement dans cette file.
         </p>
       ) : (

@@ -17,7 +17,7 @@ export function CodeForm({ action, submitLabel }: Props) {
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-neutral-700">Code à 6 chiffres</span>
+        <span className="text-sm font-medium text-neutral-200">Code à 6 chiffres</span>
         <input
           name="code"
           inputMode="numeric"
@@ -26,12 +26,12 @@ export function CodeForm({ action, submitLabel }: Props) {
           maxLength={6}
           required
           autoFocus
-          className="rounded-lg border border-neutral-300 px-3 py-2 text-center text-2xl tracking-[0.4em] outline-none focus:border-neutral-900"
+          className="rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-2 text-center text-2xl tracking-[0.4em] outline-none focus:border-neutral-900"
         />
       </label>
 
       {state.error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-300">
           {state.error}
         </p>
       )}

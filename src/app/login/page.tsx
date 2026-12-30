@@ -11,7 +11,7 @@ export default async function LoginPage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-6">
       <h1 className="mb-1 text-2xl font-semibold">BTV Admin</h1>
-      <p className="mb-8 text-sm text-neutral-500">
+      <p className="mb-8 text-sm text-neutral-300">
         Accès réservé. Ce compte est distinct de votre compte sur l’application.
       </p>
       <LoginForm />

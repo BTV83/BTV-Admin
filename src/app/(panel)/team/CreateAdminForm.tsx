@@ -17,12 +17,12 @@ export function CreateAdminForm() {
           type="email"
           required
           placeholder="email@exemple.fr"
-          className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+          className="flex-1 rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-900"
         />
         <select
           name="role"
           defaultValue="moderator"
-          className="rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+          className="rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-900"
         >
           <option value="moderator">Modérateur</option>
           <option value="support">Support</option>
@@ -43,7 +43,7 @@ export function CreateAdminForm() {
           {state.ok}
         </p>
       )}
-      {state.error && <p className="text-xs text-red-600">{state.error}</p>}
+      {state.error && <p className="text-xs text-red-300">{state.error}</p>}
     </form>
   );
 }

@@ -11,29 +11,29 @@ export function LoginForm() {
   return (
     <form action={action} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-neutral-700">Email</span>
+        <span className="text-sm font-medium text-neutral-200">Email</span>
         <input
           name="email"
           type="email"
           autoComplete="username"
           required
-          className="rounded-lg border border-neutral-300 px-3 py-2 outline-none focus:border-neutral-900"
+          className="rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-2 outline-none focus:border-neutral-900"
         />
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-neutral-700">Mot de passe</span>
+        <span className="text-sm font-medium text-neutral-200">Mot de passe</span>
         <input
           name="password"
           type="password"
           autoComplete="current-password"
           required
-          className="rounded-lg border border-neutral-300 px-3 py-2 outline-none focus:border-neutral-900"
+          className="rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-2 outline-none focus:border-neutral-900"
         />
       </label>
 
       {state.error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-300">
           {state.error}
         </p>
       )}

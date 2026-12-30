@@ -47,7 +47,7 @@ export default async function DashboardPage() {
       </div>
 
       {!can(admin.role, "moderate") && (
-        <p className="mt-8 text-sm text-neutral-500">Votre rôle est en lecture seule.</p>
+        <p className="mt-8 text-sm text-neutral-300">Votre rôle est en lecture seule.</p>
       )}
     </main>
   );
@@ -65,7 +65,7 @@ function Stat({
   const body = (
     <>
       <div className="text-3xl font-semibold tabular-nums">{value ?? "—"}</div>
-      <div className="mt-1 text-sm text-neutral-500">{label}</div>
+      <div className="mt-1 text-sm text-neutral-300">{label}</div>
     </>
   );
 

@@ -61,7 +61,7 @@ export function ActionForm({
           rows={2}
           autoFocus
           placeholder="Motif (conservé dans le journal d’audit)"
-          className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+          className="w-full rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-900"
         />
       )}
 
@@ -70,7 +70,7 @@ export function ActionForm({
           name={confirmField.name}
           required
           placeholder={confirmField.placeholder}
-          className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-red-600"
+          className="w-full rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-2 text-sm outline-none focus:border-red-600"
         />
       )}
 
@@ -82,7 +82,7 @@ export function ActionForm({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="text-sm font-semibold text-neutral-800 underline hover:text-neutral-900"
+            className="text-sm font-semibold text-neutral-200 underline hover:text-yellow-300"
           >
             Annuler
           </button>
@@ -97,7 +97,7 @@ export function ActionForm({
 
 function Feedback({ children, ok }: { children: React.ReactNode; ok?: boolean }) {
   return (
-    <p role="status" className={`text-sm font-bold ${ok ? "text-green-800" : "text-red-700"}`}>
+    <p role="status" className={`rounded-lg bg-white px-2 py-1 text-sm font-bold ${ok ? "text-green-800" : "text-red-700"}`}>
       {children}
     </p>
   );

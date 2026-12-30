@@ -61,7 +61,7 @@ export default async function CityDetailPage({
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <Link href="/cities" className="mb-4 inline-block text-sm text-neutral-500 hover:underline">
+      <Link href="/cities" className="mb-4 inline-block text-sm text-neutral-300 hover:underline">
         ← Communes
       </Link>
 
@@ -75,10 +75,10 @@ export default async function CityDetailPage({
 
         <div>
           <h1 className="text-2xl font-semibold">{city.name}</h1>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-neutral-300">
             INSEE {city.insee_code} · {city.postal_code ?? "—"} · {city.department ?? "—"}
           </p>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-neutral-300">
             {city.population?.toLocaleString("fr-FR") ?? "?"} habitants · {city.member_count}{" "}
             membre(s) · {publicationCount ?? 0} publication(s)
           </p>
@@ -108,12 +108,12 @@ export default async function CityDetailPage({
       <section>
         <h2 className="mb-3 text-sm font-semibold">Publications récentes</h2>
         {(recent?.length ?? 0) === 0 ? (
-          <p className="text-sm text-neutral-500">Aucune publication.</p>
+          <p className="text-sm text-neutral-300">Aucune publication.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {recent?.map((publication) => (
               <li key={publication.id} className="rounded-lg border border-neutral-200 p-3 text-sm">
-                <p className="mb-1 text-xs text-neutral-500">
+                <p className="mb-1 text-xs text-neutral-300">
                   @{authors[publication.author_id]?.username ?? "inconnu"} ·{" "}
                   {when(publication.created_at)}
                 </p>

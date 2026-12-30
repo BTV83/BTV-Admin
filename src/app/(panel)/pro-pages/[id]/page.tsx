@@ -40,9 +40,9 @@ export default async function ProPageDetail({
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-10">
-      <Link href="/pro-pages" className="text-sm text-neutral-500 hover:underline">‹ Pages pro</Link>
+      <Link href="/pro-pages" className="text-sm text-neutral-300 hover:underline">‹ Pages pro</Link>
       <h1 className="mb-2 mt-3 text-2xl font-semibold">{page.name}</h1>
-      <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-neutral-500">
+      <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-neutral-300">
         {page.trade && <span>{page.trade}</span>}
         {page.city && <span>· {page.city.name}</span>}
         <span>· créée {when(page.created_at)}</span>
@@ -60,17 +60,17 @@ export default async function ProPageDetail({
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-neutral-200 p-4">
-          <div className="text-sm text-neutral-500">Propriétaire</div>
+          <div className="text-sm text-neutral-300">Propriétaire</div>
           {owner ? (
             <Link href={`/users/${page.owner_id}`} className="font-semibold hover:underline">@{owner.username}</Link>
           ) : <div className="font-semibold">inconnu</div>}
         </div>
         <div className="rounded-xl border border-neutral-200 p-4">
-          <div className="text-sm text-neutral-500">Abonnés</div>
+          <div className="text-sm text-neutral-300">Abonnés</div>
           <div className="text-xl font-semibold">{followers.count ?? "—"}</div>
         </div>
         <div className="rounded-xl border border-neutral-200 p-4">
-          <div className="text-sm text-neutral-500">Avis</div>
+          <div className="text-sm text-neutral-300">Avis</div>
           <div className="text-xl font-semibold">{reviews.count ?? "—"}</div>
         </div>
       </div>
@@ -90,12 +90,12 @@ export default async function ProPageDetail({
 
       <h2 className="mb-3 text-lg font-semibold">Publications de la page</h2>
       {(posts.data?.length ?? 0) === 0 ? (
-        <p className="text-sm text-neutral-500">Aucune publication liée pour le moment.</p>
+        <p className="text-sm text-neutral-300">Aucune publication liée pour le moment.</p>
       ) : (
         <div className="flex flex-col gap-3">
           {posts.data?.map((p) => (
             <article key={p.id} className="rounded-xl border border-neutral-200 p-4">
-              <div className="mb-1 text-xs text-neutral-500">
+              <div className="mb-1 text-xs text-neutral-300">
                 {when(p.created_at)}{p.hidden_at ? " · masqué" : ""}
               </div>
               <p className="whitespace-pre-wrap text-sm">{p.text || "(photo / vidéo)"}</p>

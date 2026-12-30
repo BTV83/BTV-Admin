@@ -33,21 +33,21 @@ export default async function StoriesPage({
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-10">
       <h1 className="mb-2 text-2xl font-semibold">Stories en cours</h1>
-      <p className="mb-6 text-sm text-neutral-500">
+      <p className="mb-6 text-sm text-neutral-300">
         Stories non expirées. Supprimer une story illicite la fait disparaître
         tout de suite pour tout le monde.
       </p>
       <SearchBar placeholder="Rechercher dans les légendes…" defaultValue={q} />
-      {error && <p className="text-sm text-red-600">{error.message}</p>}
+      {error && <p className="text-sm text-red-300">{error.message}</p>}
       {!error && (data?.length ?? 0) === 0 ? (
-        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500">
+        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-300">
           Aucune story en cours.
         </p>
       ) : (
         <div className="flex flex-col gap-3">
           {data?.map((s) => (
             <article key={s.id} className="rounded-xl border border-neutral-200 p-4">
-              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-neutral-300">
                 {authors[s.user_id] ? (
                   <Link href={`/users/${s.user_id}`} className="font-medium hover:underline">
                     @{authors[s.user_id]!.username}

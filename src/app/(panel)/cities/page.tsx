@@ -52,7 +52,7 @@ export default async function CitiesPage({
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-10">
       <h1 className="mb-1 text-2xl font-semibold">Communes</h1>
-      <p className="mb-6 text-sm text-neutral-500">
+      <p className="mb-6 text-sm text-neutral-300">
         Triées par nombre de membres. Les communes inactives sont fermées aux publications.
       </p>
 
@@ -73,7 +73,7 @@ export default async function CitiesPage({
         }))}
       />
 
-      {error && <p className="text-sm text-red-600">{error.message}</p>}
+      {error && <p className="text-sm text-red-300">{error.message}</p>}
 
       <div className="flex flex-col gap-2">
         {data?.map((city) => (
@@ -96,7 +96,7 @@ export default async function CitiesPage({
               <Link href={`/cities/${city.id}`} className="font-medium hover:underline">
                 {city.name}
               </Link>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-neutral-300">
                 {city.insee_code} · {city.department ?? "—"} ·{" "}
                 {city.population?.toLocaleString("fr-FR") ?? "?"} hab. · {city.member_count}{" "}
                 membre(s)
@@ -119,7 +119,7 @@ export default async function CitiesPage({
       </div>
 
       {(data?.length ?? 0) === 0 && !error && (
-        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500">
+        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-300">
           Aucune commune.
         </p>
       )}

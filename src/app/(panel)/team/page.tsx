@@ -36,7 +36,7 @@ export default async function TeamPage() {
   return (
     <main className="mx-auto w-full max-w-4xl px-6 py-10">
       <h1 className="mb-1 text-2xl font-semibold">Équipe</h1>
-      <p className="mb-6 text-sm text-neutral-500">
+      <p className="mb-6 text-sm text-neutral-300">
         Ces comptes sont indépendants de l’application mobile. Chacun configure son
         authentificateur à sa première connexion et n’accède à aucune donnée avant.
       </p>
@@ -46,7 +46,7 @@ export default async function TeamPage() {
         <CreateAdminForm />
       </section>
 
-      {error && <p className="text-sm text-red-600">{error.message}</p>}
+      {error && <p className="text-sm text-red-300">{error.message}</p>}
 
       <div className="flex flex-col gap-3">
         {data?.map((row) => (
@@ -54,7 +54,7 @@ export default async function TeamPage() {
             <header className="mb-3 flex flex-wrap items-center gap-2">
               <span className="font-medium">{row.email}</span>
               {row.id === admin.id && (
-                <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-xs">vous</span>
+                <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-900">vous</span>
               )}
               {row.disabled_at && (
                 <span className="rounded-md bg-red-100 px-2 py-0.5 text-xs font-medium text-red-900">
@@ -66,7 +66,7 @@ export default async function TeamPage() {
                   2FA non configurée
                 </span>
               )}
-              <span className="ml-auto text-xs text-neutral-500">
+              <span className="ml-auto text-xs text-neutral-300">
                 Dernière connexion : {when(row.last_login_at)}
               </span>
             </header>

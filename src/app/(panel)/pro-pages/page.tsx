@@ -42,9 +42,9 @@ export default async function ProPagesPage({
         ou supprimer une page qui ne respecte pas la charte.
       </p>
       <SearchBar placeholder="Rechercher une page pro…" defaultValue={q} />
-      {error && <p className="text-sm text-red-600">{error.message}</p>}
+      {error && <p className="text-sm text-red-300">{error.message}</p>}
       {!error && (data?.length ?? 0) === 0 ? (
-        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500">
+        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-300">
           Aucune page pro.
         </p>
       ) : (
@@ -71,7 +71,7 @@ export default async function ProPagesPage({
               {p.description && <p className="mb-3 whitespace-pre-wrap text-sm">{p.description}</p>}
               <div className="flex flex-wrap gap-2">
                 <Link href={`/pro-pages/${p.id}`}
-                  className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50">
+                  className="rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50">
                   Détail et contrôle
                 </Link>
                 {p.is_published ? (

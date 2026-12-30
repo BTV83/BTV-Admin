@@ -20,11 +20,11 @@ export function SearchBar({
         name="q"
         defaultValue={defaultValue}
         placeholder={placeholder}
-        className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+        className="flex-1 rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-900"
       />
       <button
         type="submit"
-        className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-50"
+        className="rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-4 py-2 text-sm font-medium hover:bg-neutral-50"
       >
         Rechercher
       </button>

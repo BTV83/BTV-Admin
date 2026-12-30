@@ -17,7 +17,7 @@ export function Tabs({
           className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
             tab.key === current
               ? "bg-neutral-900 text-white"
-              : "text-neutral-600 hover:bg-neutral-100"
+              : "text-neutral-200 hover:bg-neutral-800"
           }`}
         >
           {tab.label}

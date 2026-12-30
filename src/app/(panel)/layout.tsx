@@ -50,7 +50,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         </div>
       </header>
 
-      <main className="min-w-0 flex-1">{children}</main>
+      <main className="min-w-0 flex-1 bg-neutral-950 text-neutral-100">{children}</main>
     </div>
   );
 }

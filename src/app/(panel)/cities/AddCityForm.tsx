@@ -64,7 +64,7 @@ export function AddCityForm() {
   return (
     <div className="mb-6 rounded-xl border border-neutral-200 p-4">
       <h2 className="text-sm font-semibold">Ajouter une commune</h2>
-      <p className="mt-1 mb-3 text-xs text-neutral-500">
+      <p className="mt-1 mb-3 text-xs text-neutral-300">
         Recherche par nom, code postal ou code INSEE. Population, département et
         coordonnées sont remplis automatiquement depuis l’API du gouvernement.
       </p>
@@ -74,14 +74,14 @@ export function AddCityForm() {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Sillans-la-Cascade, 83690, 83128…"
         aria-label="Rechercher une commune à ajouter"
-        className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+        className="w-full rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-900"
       />
 
-      {active && searching && <p className="mt-2 text-xs text-neutral-500">Recherche…</p>}
-      {active && failed && <p className="mt-2 text-xs text-red-600">{failed}</p>}
+      {active && searching && <p className="mt-2 text-xs text-neutral-300">Recherche…</p>}
+      {active && failed && <p className="mt-2 text-xs text-red-300">{failed}</p>}
 
       {active && !searching && !failed && results.length === 0 && (
-        <p className="mt-2 text-xs text-neutral-500">Aucune commune trouvée.</p>
+        <p className="mt-2 text-xs text-neutral-300">Aucune commune trouvée.</p>
       )}
 
       {active && results.length > 0 && (
@@ -93,7 +93,7 @@ export function AddCityForm() {
             >
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{c.name}</p>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-neutral-300">
                   {c.inseeCode} · {c.department ?? "—"} ·{" "}
                   {c.population?.toLocaleString("fr-FR") ?? "?"} hab.
                   {c.postalCode ? ` · ${c.postalCode}` : ""}
@@ -105,7 +105,7 @@ export function AddCityForm() {
                 <button
                   type="submit"
                   disabled={pending}
-                  className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50 disabled:opacity-50"
+                  className="rounded-lg border-2 border-neutral-900 bg-white text-neutral-900 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50 disabled:opacity-50"
                 >
                   {pending ? "…" : "Ajouter"}
                 </button>
@@ -116,12 +116,12 @@ export function AddCityForm() {
       )}
 
       {state.ok && (
-        <p role="status" className="mt-2 text-xs text-green-700">
+        <p role="status" className="mt-2 text-xs text-green-300">
           {state.ok}
         </p>
       )}
       {state.error && (
-        <p role="status" className="mt-2 text-xs text-red-600">
+        <p role="status" className="mt-2 text-xs text-red-300">
           {state.error}
         </p>
       )}
