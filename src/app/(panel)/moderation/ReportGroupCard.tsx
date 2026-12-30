@@ -129,6 +129,8 @@ export function ReportGroupCard({
           <p className="w-full text-xs text-neutral-600">
             Masquer = après contrôle visuel et confirmation que le contenu enfreint les règles :
             le MP d’alerte part alors automatiquement à l’auteur. Rien ne part au simple signalement.
+            Évidents (violence, sexe, insultes, arnaque, spam) : Einstein écarte seul.
+            Cas tendancieux : laisser en attente, Katy tranche.
           </p>
         )}
         <ActionForm action={dismissReports} label="Rejeter" fields={fields} />
