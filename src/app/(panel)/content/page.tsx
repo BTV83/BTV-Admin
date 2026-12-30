@@ -171,6 +171,11 @@ export default async function ContentPage({
                 </p>
               )}
 
+              {!row.hidden_at && (
+                <p className="mb-2 text-xs text-neutral-300">
+                  Masquer ou supprimer après contrôle visuel enverra le MP d’alerte à l’auteur.
+                </p>
+              )}
               <div className="flex flex-wrap gap-2">
               {row.hidden_at && !ackedHidden.has(row.id) && (
                 <ActionForm

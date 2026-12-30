@@ -125,6 +125,12 @@ export function ReportGroupCard({
       </ul>
 
       <footer className="flex flex-wrap items-start gap-2 border-t-2 border-neutral-300 pt-4">
+        {isContent && !deleted && !group.targetHiddenAt && (
+          <p className="w-full text-xs text-neutral-600">
+            Masquer = après contrôle visuel et confirmation que le contenu enfreint les règles :
+            le MP d’alerte part alors automatiquement à l’auteur. Rien ne part au simple signalement.
+          </p>
+        )}
         <ActionForm action={dismissReports} label="Rejeter" fields={fields} />
 
         {isContent && !deleted &&
