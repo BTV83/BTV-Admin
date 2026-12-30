@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { can } from "@/lib/types";
 import { sevenDaysAgoIso } from "@/lib/recent";
+import { acknowledgedHiddenIds } from "@/lib/hiddenAck";
 
 export const metadata = { title: "Tableau de bord — BTV Admin" };
 
@@ -15,11 +16,15 @@ export default async function DashboardPage() {
     db.from("reports").select("*", { count: "exact", head: true }).eq("status", "pending"),
     db.from("profiles").select("*", { count: "exact", head: true }),
     db.from("publications").select("*", { count: "exact", head: true }).is("hidden_at", null),
-    db.from("publications").select("*", { count: "exact", head: true }).not("hidden_at", "is", null),
+    db.from("publications").select("id, hidden_at").not("hidden_at", "is", null),
     db.from("pro_pages").select("*", { count: "exact", head: true }),
     // Nouvelles pages pro à contrôler (Katy, 18/12/2026).
     db.from("pro_pages").select("*", { count: "exact", head: true }).gte("created_at", sevenDaysAgo),
   ]);
+
+  // « Vu / classer » (Katy 30/12/2026) : masqués déjà vus, hors compteur.
+  const ackedHidden = await acknowledgedHiddenIds("publication", hidden.data ?? []);
+  const hiddenToSee = (hidden.data ?? []).filter((r) => !ackedHidden.has(r.id)).length;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-10">
@@ -43,7 +48,7 @@ export default async function DashboardPage() {
         />
         <Stat
           label="Contenus masqués"
-          value={hidden.count}
+          value={hiddenToSee}
           href={can(admin.role, "moderate") ? "/content?hidden=1" : undefined}
         />
         <Stat

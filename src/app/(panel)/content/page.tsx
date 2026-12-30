@@ -8,7 +8,8 @@ import { PUBLICATION_TYPE } from "@/lib/labels";
 import { SearchBar } from "@/components/SearchBar";
 import { Tabs } from "@/components/Tabs";
 import { ActionForm } from "@/components/ActionForm";
-import { deleteContent, hideContent, unhideContent } from "@/actions/content";
+import { acknowledgeHiddenContent, deleteContent, hideContent, unhideContent } from "@/actions/content";
+import { acknowledgedHiddenIds } from "@/lib/hiddenAck";
 import { can } from "@/lib/types";
 
 export const metadata = { title: "Contenus — BTV Admin" };
@@ -60,6 +61,10 @@ export default async function ContentPage({
 
   const { data, error } = await query.returns<Row[]>();
   const authors = await fetchProfiles((data ?? []).map((row) => row.author_id));
+  const ackedHidden = await acknowledgedHiddenIds(
+    kind === "publications" ? "publication" : "comment",
+    data ?? [],
+  );
   const hiderIds = [...new Set((data ?? []).map((row) => row.hidden_by).filter(Boolean))] as string[];
   const { data: hiders } = hiderIds.length
     ? await db.from("admin_users").select("id, email").in("id", hiderIds)
@@ -148,6 +153,11 @@ export default async function ContentPage({
                     Masqué
                   </span>
                 )}
+                {row.hidden_at && ackedHidden.has(row.id) && (
+                  <span className="rounded bg-neutral-700 px-1.5 py-0.5 font-semibold text-yellow-300">
+                    Vu / classé
+                  </span>
+                )}
               </div>
 
               <p className="mb-3 whitespace-pre-wrap text-sm">{row.text}</p>
@@ -162,6 +172,16 @@ export default async function ContentPage({
               )}
 
               <div className="flex flex-wrap gap-2">
+              {row.hidden_at && !ackedHidden.has(row.id) && (
+                <ActionForm
+                  action={acknowledgeHiddenContent}
+                  label="Vu / classer (laisser masqué)"
+                  fields={{
+                    targetType: kind === "publications" ? "publication" : "comment",
+                    targetId: row.id,
+                  }}
+                />
+              )}
               {row.hidden_at ? (
                 <ActionForm
                   action={unhideContent}

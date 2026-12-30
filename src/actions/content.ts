@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
 import type { ActionState } from "@/lib/types";
+import { alertAuthorContentHidden } from "@/lib/moderationAlert";
 
 const target = z.object({
   targetType: z.enum(["publication", "comment"]),
@@ -51,7 +52,7 @@ export async function hideContent(
 
   const { data: before } = await db
     .from(table)
-    .select("id, hidden_at, hidden_reason")
+    .select("id, author_id, hidden_at, hidden_reason")
     .eq("id", targetId)
     .maybeSingle();
 
@@ -79,13 +80,19 @@ export async function hideContent(
     .eq("target_id", targetId)
     .eq("status", "pending");
 
+  // Alerte auteur (Katy 30/12/2026) : mécanisme prêt, envoi réel
+  // seulement après validation du texte exact par Katy.
+  const authorAlert = before.author_id
+    ? await alertAuthorContentHidden({ authorId: before.author_id, targetType, targetId })
+    : "failed";
+
   await writeAudit({
     adminId: admin.id,
     action: `${targetType}.hide`,
     targetType,
     targetId,
     before,
-    after: { hidden_at: hiddenAt, hidden_reason: reason },
+    after: { hidden_at: hiddenAt, hidden_reason: reason, author_alert: authorAlert },
     reason,
   });
 
@@ -182,13 +189,19 @@ export async function deleteContent(
     .eq("target_id", targetId)
     .eq("status", "pending");
 
+  // Alerte MP auteur, sauf si déjà masqué avant (alerte déjà partie).
+  const authorAlert =
+    !before.hidden_at && before.author_id
+      ? await alertAuthorContentHidden({ authorId: before.author_id, targetType, targetId })
+      : "skipped_self";
+
   await writeAudit({
     adminId: admin.id,
     action: `${targetType}.delete`,
     targetType,
     targetId,
     before,
-    after: null,
+    after: { author_alert: authorAlert },
     reason,
   });
 
@@ -240,4 +253,42 @@ export async function deleteStory(
   revalidatePath("/stories");
   revalidatePath("/");
   return { ok: "Story supprimée." };
+}
+
+/**
+ * « Vu / classer » (Katy, 30/12/2026) : le contenu masqué a été vu,
+ * on le laisse masqué sans le restaurer ni le supprimer, et il sort
+ * du compteur « Contenus masqués » du tableau de bord. Trace au
+ * journal d'audit uniquement, aucune modification du contenu.
+ */
+export async function acknowledgeHiddenContent(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { admin } = await requireAdmin("moderate");
+  const parsed = parseTarget(formData);
+  if (!parsed.success) return { error: "Requête invalide." };
+  const { targetType, targetId } = parsed.data;
+  const table = tableFor(targetType);
+
+  const { data: before } = await db
+    .from(table)
+    .select("id, hidden_at")
+    .eq("id", targetId)
+    .maybeSingle();
+  if (!before) return { error: "Contenu introuvable." };
+  if (!before.hidden_at) return { error: "Ce contenu n'est pas masqué." };
+
+  await writeAudit({
+    adminId: admin.id,
+    action: `${targetType}.acknowledge_hidden`,
+    targetType,
+    targetId,
+    before: { hidden_at: before.hidden_at },
+    after: { acknowledged: true },
+    reason: "Vu et classé, laissé masqué",
+  });
+
+  revalidateAll();
+  return { ok: "Vu et classé : laissé masqué, compteur retiré." };
 }
