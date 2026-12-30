@@ -89,7 +89,7 @@ export default async function ContentPage({
         <Link
           href={base({ hidden: hiddenOnly ? undefined : "1" })}
           className={`rounded-lg border px-3 py-1 ${
-            hiddenOnly ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"
+            hiddenOnly ? "border-yellow-300 bg-yellow-300 font-semibold text-black" : "border-neutral-300 text-neutral-100"
           }`}
         >
           Masqués uniquement
@@ -102,7 +102,7 @@ export default async function ContentPage({
               href={base({ type: sp.type === value ? undefined : value })}
               className={`rounded-lg border px-3 py-1 ${
                 sp.type === value
-                  ? "border-neutral-900 bg-neutral-900 text-white"
+                  ? "border-yellow-300 bg-yellow-300 font-semibold text-black"
                   : "border-neutral-300"
               }`}
             >
@@ -136,7 +136,7 @@ export default async function ContentPage({
                   <span>· {row.like_count} ❤ {row.comment_count} 💬</span>
                 )}
                 {row.hidden_at && (
-                  <span className="rounded bg-neutral-900 px-1.5 py-0.5 text-white">
+                  <span className="rounded bg-yellow-300 px-1.5 py-0.5 font-semibold text-black">
                     Masqué
                   </span>
                 )}

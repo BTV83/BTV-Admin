@@ -31,9 +31,21 @@ export default async function DashboardPage() {
           value={pending.count}
           href={can(admin.role, "moderate") ? "/moderation" : undefined}
         />
-        <Stat label="Utilisateurs" value={users.count} />
-        <Stat label="Publications visibles" value={publications.count} />
-        <Stat label="Contenus masqués" value={hidden.count} />
+        <Stat
+          label="Utilisateurs"
+          value={users.count}
+          href={can(admin.role, "manage_users") ? "/users" : undefined}
+        />
+        <Stat
+          label="Publications visibles"
+          value={publications.count}
+          href={can(admin.role, "moderate") ? "/content" : undefined}
+        />
+        <Stat
+          label="Contenus masqués"
+          value={hidden.count}
+          href={can(admin.role, "moderate") ? "/content?hidden=1" : undefined}
+        />
         <Stat
           label="Pages pro"
           value={proPages.count}
@@ -66,13 +78,14 @@ function Stat({
     <>
       <div className="text-3xl font-semibold tabular-nums">{value ?? "—"}</div>
       <div className="mt-1 text-sm text-neutral-300">{label}</div>
+      {href && <div className="mt-2 text-sm font-semibold text-yellow-300">Voir →</div>}
     </>
   );
 
   return href ? (
     <Link
       href={href}
-      className="rounded-xl border border-neutral-200 p-5 transition hover:border-neutral-400"
+      className="block rounded-xl border border-yellow-400/60 p-5 transition hover:border-yellow-300 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-yellow-300"
     >
       {body}
     </Link>
