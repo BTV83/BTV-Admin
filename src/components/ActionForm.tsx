@@ -31,7 +31,7 @@ export function ActionForm({
   const button = `rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${
     danger
       ? "bg-red-600 text-white hover:bg-red-700"
-      : "border border-neutral-300 hover:bg-neutral-50"
+      : "border-2 border-neutral-900 bg-white text-neutral-900 hover:bg-yellow-100"
   }`;
 
   // Ask for a motive first: it is written to the audit log and to the
@@ -82,7 +82,7 @@ export function ActionForm({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="text-sm text-neutral-500 hover:text-neutral-900"
+            className="text-sm font-semibold text-neutral-800 underline hover:text-neutral-900"
           >
             Annuler
           </button>
@@ -97,7 +97,7 @@ export function ActionForm({
 
 function Feedback({ children, ok }: { children: React.ReactNode; ok?: boolean }) {
   return (
-    <p role="status" className={`text-xs ${ok ? "text-green-700" : "text-red-600"}`}>
+    <p role="status" className={`text-sm font-bold ${ok ? "text-green-800" : "text-red-700"}`}>
       {children}
     </p>
   );

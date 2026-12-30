@@ -29,9 +29,9 @@ export default async function ModerationPage({
 
   if (error) {
     return (
-      <main className="mx-auto w-full max-w-4xl px-6 py-10">
-        <h1 className="mb-4 text-2xl font-semibold">Modération</h1>
-        <p className="text-sm text-red-600">
+      <main className="mx-auto w-full max-w-4xl bg-white px-6 py-10 text-neutral-900">
+        <h1 className="mb-4 text-2xl font-bold text-neutral-900">Modération</h1>
+        <p className="text-base font-semibold text-red-700">
           Impossible de charger la file : {error.message}
         </p>
       </main>
@@ -42,9 +42,9 @@ export default async function ModerationPage({
   const profiles = await fetchProfiles(profileIds(groups));
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-6 py-10">
-      <h1 className="mb-1 text-2xl font-semibold">Modération</h1>
-      <p className="mb-6 text-sm text-neutral-500">
+    <main className="mx-auto w-full max-w-4xl bg-white px-6 py-10 text-neutral-900">
+      <h1 className="mb-1 text-2xl font-bold text-neutral-900">Modération</h1>
+      <p className="mb-6 text-base font-medium text-neutral-800">
         {groups.length} contenu(s) · {reports?.length ?? 0} signalement(s)
       </p>
 
@@ -53,10 +53,10 @@ export default async function ModerationPage({
           <a
             key={s}
             href={`/moderation?status=${s}`}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+            className={`rounded-lg border-2 px-4 py-2 text-base font-bold ${
               s === status
-                ? "bg-neutral-900 text-white"
-                : "text-neutral-600 hover:bg-neutral-100"
+                ? "border-neutral-900 bg-neutral-900 text-yellow-300"
+                : "border-neutral-900 bg-white text-neutral-900 hover:bg-yellow-100"
             }`}
           >
             {{ pending: "En attente", actioned: "Traités", dismissed: "Rejetés" }[s]}
@@ -65,7 +65,7 @@ export default async function ModerationPage({
       </nav>
 
       {groups.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500">
+        <p className="rounded-xl border-2 border-dashed border-neutral-900 bg-white p-10 text-center text-base font-medium text-neutral-800">
           Aucun signalement dans cette file.
         </p>
       ) : (
@@ -74,7 +74,7 @@ export default async function ModerationPage({
             <ReportGroupCard
               key={`${group.targetType}:${group.targetId}`}
               group={group}
-              author={group.targetAuthorId ? profiles[group.targetAuthorId] : undefined}
+              author={profiles[group.targetAuthorId ?? (group.targetType === "user" ? group.targetId : "")]}
               reporters={profiles}
             />
           ))}
@@ -120,6 +120,7 @@ function groupByTarget(rows: ReportRow[]): ReportGroup[] {
 function profileIds(groups: ReportGroup[]): string[] {
   return groups.flatMap((group) => [
     group.targetAuthorId,
+    group.targetType === "user" ? group.targetId : null,
     ...group.reports.map((report) => report.reporter_id),
   ]).filter((id): id is string => !!id);
 }

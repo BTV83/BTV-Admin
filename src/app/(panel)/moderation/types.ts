@@ -1,4 +1,4 @@
-export type TargetType = "publication" | "comment";
+export type TargetType = "publication" | "comment" | "message" | "user";
 
 /** A row of the public.report_queue view. */
 export type ReportRow = {

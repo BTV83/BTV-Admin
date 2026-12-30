@@ -24,4 +24,6 @@ export const PUBLICATION_TYPE: Record<string, string> = {
 export const TARGET_TYPE: Record<string, string> = {
   publication: "Publication",
   comment: "Commentaire",
+  message: "Message",
+  user: "Utilisateur",
 };

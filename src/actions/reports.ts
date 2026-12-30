@@ -8,7 +8,7 @@ import { writeAudit } from "@/lib/audit";
 import type { ActionState } from "@/lib/types";
 
 const schema = z.object({
-  targetType: z.enum(["publication", "comment"]),
+  targetType: z.enum(["publication", "comment", "message", "user"]),
   targetId: z.string().uuid(),
   reason: z.string().trim().max(500).optional(),
 });
