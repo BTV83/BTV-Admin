@@ -37,18 +37,88 @@ function CountUp({ value }: { value: number }) {
   return <>{shown.toLocaleString("fr-FR")}</>;
 }
 
-export function AnimatedKpis({ items }: { items: { label: string; value: number }[] }) {
+export type TemperaturePerson = {
+  username: string;
+  city: string;
+  lastSeenLabel: string;
+};
+export type TemperatureKpi = {
+  label: string;
+  value: number;
+  people?: TemperaturePerson[];
+};
+
+function PeopleList({ title, people, onClose }: {
+  title: string;
+  people: TemperaturePerson[];
+  onClose: () => void;
+}) {
   return (
-    <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-      {items.map((item) => (
-        <div key={item.label} className="rounded-xl border-2 border-yellow-400 bg-neutral-900 p-4">
-          <div className="text-3xl font-extrabold text-yellow-300">
-            <CountUp value={item.value} />
-          </div>
-          <div className="text-sm font-bold text-neutral-100">{item.label}</div>
-        </div>
-      ))}
-    </div>
+    <section aria-label={title} className="mb-6 rounded-xl border-2 border-yellow-400 bg-neutral-950 p-4">
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <h3 className="text-lg font-extrabold text-yellow-300">
+          {title} : {people.length.toLocaleString("fr-FR")}
+        </h3>
+        <button type="button" onClick={onClose}
+          className="shrink-0 rounded-lg border-2 border-yellow-400 px-3 py-1 font-extrabold text-yellow-300">
+          Fermer
+        </button>
+      </div>
+      {people.length === 0 ? (
+        <p className="font-medium text-neutral-100">Personne dans cette case pour le moment.</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-neutral-700">
+          {people.map((person, index) => (
+            <li key={`${person.username}-${index}`} className="py-3 text-neutral-100">
+              <div className="font-extrabold text-yellow-300">@{person.username}</div>
+              <div className="font-medium">{person.city}</div>
+              <div className="text-sm font-medium text-neutral-300">
+                Dernière présence : {person.lastSeenLabel}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function AnimatedKpis({ items }: { items: TemperatureKpi[] }) {
+  const [selected, setSelected] = useState<number | null>(null);
+  const current = selected === null ? null : items[selected];
+  return (
+    <>
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {items.map((item, index) => {
+          const content = (
+            <>
+              <div className="text-3xl font-extrabold text-yellow-300">
+                <CountUp value={item.value} />
+              </div>
+              <div className="text-sm font-bold text-neutral-100">{item.label}</div>
+              {item.people && (
+                <div className="mt-2 text-xs font-extrabold text-yellow-300">
+                  Cliquer pour voir qui c&apos;est
+                </div>
+              )}
+            </>
+          );
+          const className = "rounded-xl border-2 border-yellow-400 bg-neutral-900 p-4 text-left";
+          return item.people ? (
+            <button key={item.label} type="button" aria-expanded={selected === index}
+              onClick={() => setSelected(selected === index ? null : index)}
+              className={`${className} cursor-pointer hover:bg-neutral-800 focus:outline-none focus:ring-4 focus:ring-yellow-300`}>
+              {content}
+            </button>
+          ) : (
+            <div key={item.label} className={className}>{content}</div>
+          );
+        })}
+      </div>
+      {current?.people && (
+        <PeopleList title={current.label} people={current.people} onClose={() => setSelected(null)} />
+      )}
+    </>
   );
 }
 
@@ -57,13 +127,16 @@ export function TemperatureGauge({
   present,
   total,
   label,
+  people,
 }: {
   percent: number;
   present: number;
   total: number;
   label: string;
+  people?: TemperaturePerson[];
 }) {
   const mounted = useMounted();
+  const [open, setOpen] = useState(false);
   const clamped = Math.max(0, Math.min(100, percent));
   // Même échelle que la démo validée : 35° = froid, 40° = bouillant.
   const degrees = 35 + clamped / 20;
@@ -87,6 +160,12 @@ export function TemperatureGauge({
           Mesure réelle commencée le 31 décembre : les téléphones pas encore à jour
           ne sont pas encore comptés, la jauge va donc monter avec les mises à jour.
         </p>
+        {people && (
+          <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+            className="mt-3 rounded-lg border-2 border-yellow-400 px-3 py-2 font-extrabold text-yellow-300">
+            Voir qui est venu sur 7 jours
+          </button>
+        )}
       </div>
       <div className="rounded-xl border-2 border-yellow-400 bg-neutral-950 p-4">
         <div className="text-5xl font-extrabold text-yellow-300">{degreesText}°</div>
@@ -113,11 +192,16 @@ export function TemperatureGauge({
           <span>Bouillant</span>
         </div>
       </div>
+      {open && people && (
+        <div className="md:col-span-2">
+          <PeopleList title="Présents 7 jours" people={people} onClose={() => setOpen(false)} />
+        </div>
+      )}
     </section>
   );
 }
 
-export type BarRow = { label: string; value: number };
+export type BarRow = { label: string; value: number; people?: TemperaturePerson[] };
 
 export function BarCard({
   title,
@@ -134,6 +218,7 @@ export function BarCard({
   color?: string;
 }) {
   const mounted = useMounted();
+  const [selected, setSelected] = useState<number | null>(null);
   const denominator = total ?? rows.reduce((sum, row) => sum + row.value, 0);
   const max = Math.max(0, ...rows.map((row) => row.value));
   return (
@@ -143,13 +228,21 @@ export function BarCard({
         <p className="text-neutral-200">Pas encore de données.</p>
       ) : (
         <ul className="flex flex-col gap-4">
-          {rows.map((row) => {
+          {rows.map((row, index) => {
             const share = (row.value / denominator) * 100;
             const width = max > 0 ? (row.value / max) * 100 : 0;
             return (
               <li key={row.label}>
                 <div className="mb-1 flex items-baseline justify-between gap-3 text-neutral-100">
-                  <span className="min-w-0 font-bold">{row.label}</span>
+                  {row.people ? (
+                    <button type="button" aria-expanded={selected === index}
+                      onClick={() => setSelected(selected === index ? null : index)}
+                      className="min-w-0 text-left font-bold text-yellow-300 underline">
+                      {row.label} — voir qui
+                    </button>
+                  ) : (
+                    <span className="min-w-0 font-bold">{row.label}</span>
+                  )}
                   <span className="shrink-0 font-extrabold text-yellow-300">
                     {share.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %
                     <span className="ml-2 text-sm font-bold text-neutral-200">
@@ -174,6 +267,12 @@ export function BarCard({
             );
           })}
         </ul>
+      )}
+      {selected !== null && rows[selected]?.people && (
+        <div className="mt-4">
+          <PeopleList title={rows[selected].label} people={rows[selected].people}
+            onClose={() => setSelected(null)} />
+        </div>
       )}
     </section>
   );

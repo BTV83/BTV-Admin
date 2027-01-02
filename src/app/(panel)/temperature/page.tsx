@@ -7,7 +7,9 @@ export const dynamic = "force-dynamic";
 
 // Température BTV (Katy, 2026-12-29) : présents même sans poster,
 // posts likés/vus, vidéos regardées, navigation agrégée.
-// Chiffres seulement, aucun parcours individuel. Équipe exclue
+// Katy 2027-01-02 : chaque chiffre de personnes est cliquable et
+// ouvre pseudos + commune + dernière présence (Admin connecté
+// seulement, aucune donnée sensible ni parcours individuel). Équipe exclue
 // par défaut (?equipe=1 pour l'inclure).
 // Équipe + famille/automatisation : sinon Axel, lenaic. et mel
 // gonflent les réactions « habitants » et faussent tous les %.
@@ -25,6 +27,7 @@ type Profile = {
   id: string; username: string | null; created_at: string;
   last_seen_at: string | null;
   last_seen_phone_at?: string | null; last_seen_web_at?: string | null;
+  city?: { name: string } | null;
 };
 type AnalyticsEvent = {
   user_id: string | null; event_type: string; screen: string | null;
@@ -61,24 +64,50 @@ export default async function TemperaturePage({
   let profiles: Profile[] | null = null;
   {
     const r = await db.from("profiles")
-      .select("id, username, created_at, last_seen_at, last_seen_phone_at, last_seen_web_at").limit(5000);
-    if (!r.error) profiles = r.data;
-    else profiles = (await db.from("profiles")
-      .select("id, username, created_at, last_seen_at").limit(5000)).data;
+      .select("id, username, created_at, last_seen_at, last_seen_phone_at, last_seen_web_at, city:cities!home_city_id(name)").limit(5000);
+    if (!r.error) profiles = r.data as unknown as Profile[];
+    else {
+      const fallback = await db.from("profiles")
+        .select("id, username, created_at, last_seen_at, city:cities!home_city_id(name)").limit(5000);
+      profiles = fallback.data as unknown as Profile[] | null;
+    }
   }
   const teamIds = new Set((profiles ?? []).filter(p => TEAM.includes(p.username ?? "")).map(p => p.id));
   const keep = (id: string | null): id is string => !!id && (includeTeam || !teamIds.has(id));
 
-  const present = (days: number) => (profiles ?? []).filter(p =>
-    keep(p.id) && p.last_seen_at && p.last_seen_at >= since(days)).length;
-  const presentOn = (days: number, platform: "phone" | "web") => (profiles ?? []).filter(p => {
-    if (!keep(p.id)) return false;
-    const at = platform === "web" ? p.last_seen_web_at
-      : (p.last_seen_phone_at ?? p.last_seen_at);
-    return at && at >= since(days);
-  }).length;
-  const nouveaux = (days: number) => (profiles ?? []).filter(p =>
-    keep(p.id) && p.created_at >= since(days)).length;
+  const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+  const lastSeenOn = (profile: Profile, platform?: "phone" | "web") => platform === "web"
+    ? profile.last_seen_web_at
+    : platform === "phone"
+      ? (profile.last_seen_phone_at ?? profile.last_seen_at)
+      : profile.last_seen_at;
+  const presentProfiles = (days: number, platform?: "phone" | "web") => (profiles ?? []).filter((profile) => {
+    const at = lastSeenOn(profile, platform);
+    return keep(profile.id) && at && at >= since(days);
+  });
+  const present = (days: number) => presentProfiles(days).length;
+  const newProfiles = (days: number, platform?: "phone" | "web") => (profiles ?? []).filter((profile) =>
+    keep(profile.id) && profile.created_at >= since(days) &&
+    (!platform || Boolean(lastSeenOn(profile, platform))));
+  const dateLabel = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris", dateStyle: "medium", timeStyle: "short",
+  });
+  const people = (list: Profile[], platform?: "phone" | "web") => [...list]
+    .sort((a, b) => (lastSeenOn(b, platform) ?? "").localeCompare(lastSeenOn(a, platform) ?? ""))
+    .map((profile) => {
+      const at = lastSeenOn(profile, platform) ?? profile.last_seen_at;
+      return {
+        username: profile.username ?? "sans pseudo",
+        city: profile.city?.name ?? "Commune non renseignée",
+        lastSeenLabel: at ? dateLabel.format(new Date(at)) : "pas encore mesurée",
+      };
+    });
+  const kpi = (label: string, list: Profile[], platform?: "phone" | "web") => ({
+    label, value: list.length, people: people(list, platform),
+  });
+  const profilesFromIds = (ids: Iterable<string>) => [...ids]
+    .map((id) => profileById.get(id))
+    .filter((profile): profile is Profile => Boolean(profile) && keep(profile!.id));
 
   // Signaux déjà en base : réactions (likes), publications.
   // Pagination complète : sans elle, Supabase plafonne à 1 000 lignes
@@ -87,17 +116,20 @@ export default async function TemperaturePage({
   for (let from = 0; from < 50000; from += 1000) {
     const { data, error } = await db.from("publication_reactions")
       .select("publication_id, user_id, reaction_type, created_at")
-      .gte("created_at", since(7)).order("created_at", { ascending: false })
+      .gte("created_at", since(30)).order("created_at", { ascending: false })
       .range(from, from + 999);
     if (error || !data?.length) break;
     reactions.push(...data);
     if (data.length < 1000) break;
   }
   const liked = new Map<string, number>();
-  const activeUsers = new Set<string>();
+  const activeIds = (days: number) => new Set(reactions
+    .filter((r): r is typeof r & { user_id: string } =>
+      keep(r.user_id) && r.created_at >= since(days))
+    .map((r) => r.user_id));
+  const activeUsers = activeIds(7);
   for (const r of reactions) {
-    if (!keep(r.user_id)) continue;
-    activeUsers.add(r.user_id);
+    if (!keep(r.user_id) || r.created_at < since(7)) continue;
     liked.set(r.publication_id, (liked.get(r.publication_id) ?? 0) + 1);
   }
 
@@ -136,7 +168,14 @@ export default async function TemperaturePage({
     if (e.event_type === "post_view" && e.publication_id) postsSeen.set(e.publication_id, (postsSeen.get(e.publication_id) ?? 0) + 1);
     if (e.event_type === "video_view" && e.publication_id) videos.set(e.publication_id, (videos.get(e.publication_id) ?? 0) + 1);
   }
-  const silencieux = [...presentUsers].filter(id => !activeUsers.has(id)).length;
+  const eventUserIds = (days: number, platform?: "phone" | "web") => new Set((events ?? [])
+    .filter((e): e is AnalyticsEvent & { user_id: string } =>
+      keep(e.user_id) && e.created_at >= since(days) &&
+      (!platform || (e.platform ?? "phone") === platform))
+    .map((e) => e.user_id));
+  const silentProfiles = (days: number) => profilesFromIds(
+    [...eventUserIds(days)].filter((id) => !activeIds(days).has(id)));
+  const silencieux = silentProfiles(30).length;
 
   // Même chiffres, dissociés : sans étiquette = téléphone (avant script 42).
   const byPlatform = (platform: "phone" | "web") => {
@@ -231,21 +270,33 @@ export default async function TemperaturePage({
         Navigation et vidéos : en attente du script base 41 et de la mise à jour de l&apos;application.
         Les likes ci-dessous viennent déjà de la base actuelle.
       </p>}
-      <TemperatureGauge percent={gaugePercent} present={present7} total={totalHabitants} label={gaugeLabel} />
+      <TemperatureGauge percent={gaugePercent} present={present7} total={totalHabitants} label={gaugeLabel}
+        people={people(presentProfiles(7))} />
+      <p className="mb-3 font-bold text-neutral-100">
+        👆 Clique sur un chiffre pour voir qui c&apos;est : pseudo, commune et dernière présence.
+      </p>
       <AnimatedKpis items={[
-        { label: "Présents 24 h", value: present(1) },
-        { label: "Présents 7 jours", value: present7 },
-        { label: "Présents 30 jours", value: present(30) },
-        { label: "Nouveaux 7 jours", value: nouveaux(7) },
-        { label: "Actifs (réactions) 7 jours", value: activeUsers.size },
-        { label: "Silencieux présents 30 jours", value: silencieux },
+        kpi("Présents 24 h", presentProfiles(1)),
+        kpi("Présents 7 jours", presentProfiles(7)),
+        kpi("Présents 30 jours", presentProfiles(30)),
+        kpi("Nouveaux 24 h", newProfiles(1)),
+        kpi("Nouveaux 7 jours", newProfiles(7)),
+        kpi("Nouveaux 30 jours", newProfiles(30)),
+        kpi("Actifs (réactions) 24 h", profilesFromIds(activeIds(1))),
+        kpi("Actifs (réactions) 7 jours", profilesFromIds(activeIds(7))),
+        kpi("Actifs (réactions) 30 jours", profilesFromIds(activeIds(30))),
+        kpi("Silencieux présents 24 h", silentProfiles(1)),
+        kpi("Silencieux présents 7 jours", silentProfiles(7)),
+        kpi("Silencieux présents 30 jours", silentProfiles(30)),
       ]} />
       <div className="mb-6 grid gap-4 md:grid-cols-2">
         <BarCard title="❤️ Ce qu'ils aiment (réactions, 7 jours)" rows={barRows(genres)}
           total={sumMap(liked)} unit="réactions" color="bg-red-500" />
         <BarCard title="👀 Actifs ou silencieux" rows={[
-            { label: "✍️ Actifs (réactions, 7 jours)", value: activeUsers.size },
-            { label: "🤫 Silencieux présents (30 jours)", value: silencieux },
+            { label: "✍️ Actifs (réactions, 7 jours)", value: activeUsers.size,
+              people: people(profilesFromIds(activeIds(7))) },
+            { label: "🤫 Silencieux présents (30 jours)", value: silencieux,
+              people: people(silentProfiles(30)) },
           ]} unit="habitants" color="bg-orange-500" />
         <BarCard title="📱💻 Téléphone ou ordinateur (visites, 30 jours)" rows={[
             { label: "📱 V1 téléphone", value: phoneEvents },
@@ -259,10 +310,21 @@ export default async function TemperaturePage({
         <section key={platform} className="mb-6">
           <h2 className="mb-3 text-xl font-extrabold text-yellow-300">{label}</h2>
           <AnimatedKpis items={[
-            { label: "Présents 24 h", value: presentOn(1, platform) },
-            { label: "Présents 7 jours", value: presentOn(7, platform) },
-            { label: "Présents 30 jours", value: presentOn(30, platform) },
-            { label: "Vus en navigation 30 jours", value: st.users.size },
+            ...([1, 7, 30] as const).flatMap((days) => {
+              const period = days === 1 ? "24 h" : `${days} jours`;
+              const presentList = presentProfiles(days, platform);
+              const active = activeIds(days);
+              return [
+                kpi(`Présents ${period}`, presentList, platform),
+                kpi(`Nouveaux vus ici ${period}`, newProfiles(days, platform), platform),
+                kpi(`Actifs (réactions) ${period}`,
+                  presentList.filter((profile) => active.has(profile.id)), platform),
+                kpi(`Silencieux présents ${period}`,
+                  presentList.filter((profile) => !active.has(profile.id)), platform),
+                kpi(`Vus en navigation ${period}`,
+                  profilesFromIds(eventUserIds(days, platform)), platform),
+              ];
+            }),
           ]} />
           <div className="grid gap-4 md:grid-cols-2">
             <BarCard title="👀 Posts les plus vus (30 jours)" rows={barRows(st.postsSeen, pubLabel)}
